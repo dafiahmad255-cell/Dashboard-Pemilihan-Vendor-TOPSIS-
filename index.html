@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VendorTrack – Dashboard Pemilihan Vendor (TOPSIS)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar Navigasi -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-award"></i>
+                    <div>
+                        <span>VendorTrack</span>
+                        <small>SPK Metode TOPSIS</small>
+                    </div>
+                </div>
+                <button class="close-sidebar-btn" id="closeSidebarBtn" aria-label="Tutup Menu">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="#" class="nav-link active" data-page="dashboard">
+                            <i class="fa-solid fa-chart-line"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="vendor">
+                            <i class="fa-solid fa-building"></i>
+                            <span>Data Vendor</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="kriteria">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>Data Kriteria</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="penilaian">
+                            <i class="fa-solid fa-clipboard-check"></i>
+                            <span>Penilaian Vendor</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="perhitungan">
+                            <i class="fa-solid fa-calculator"></i>
+                            <span>Perhitungan TOPSIS</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="perangkingan">
+                            <i class="fa-solid fa-trophy"></i>
+                            <span>Hasil Perangkingan</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="laporan">
+                            <i class="fa-solid fa-file-lines"></i>
+                            <span>Laporan Lengkap</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button id="btnResetDemo" class="btn btn-outline-light btn-sm w-100">
+                    <i class="fa-solid fa-rotate"></i> Reset Data Contoh
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="main-wrapper">
+            <header class="navbar">
+                <div class="navbar-left">
+                    <button class="menu-toggle" id="menuToggle" aria-label="Buka Menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1 id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="navbar-right">
+                    <span class="current-date" id="currentDate"></span>
+                    <div class="user-badge">
+                        <i class="fa-solid fa-user-tie"></i>
+                        <span>Tim Procurement</span>
+                    </div>
+                </div>
+            </header>
+
+            <div id="toastContainer" class="toast-container"></div>
+
+            <main class="content">
+                <!-- ================= A. DASHBOARD ================= -->
+                <section id="page-dashboard" class="page-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-blue-dark">
+                                <i class="fa-solid fa-building"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Total Seluruh Vendor</span>
+                                <h2 id="dashTotalVendor">0</h2>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-blue-light">
+                                <i class="fa-solid fa-list-check"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Jumlah Kriteria Penilaian</span>
+                                <h2 id="dashTotalKriteria">0</h2>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-slate">
+                                <i class="fa-solid fa-users-viewfinder"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Alternatif Dinilai</span>
+                                <h2 id="dashTotalAlternatif">0</h2>
+                            </div>
+                        </div>
+
+                        <div class="stat-card stat-card-highlight">
+                            <div class="stat-icon bg-green">
+                                <i class="fa-solid fa-crown"></i>
+                            </div>
+                            <div class="stat-info">
+                                <span class="stat-label">Rekomendasi Terbaik (V Tertinggi)</span>
+                                <h2 id="dashTopVendor">-</h2>
+                                <small id="dashTopScore" class="text-green fw-600">Nilai: 0.0000</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top-3 Vendor Showcase Layout -->
+                    <div class="section-subtitle">
+                        <span><i class="fa-solid fa-ranking-star text-primary"></i> Ringkasan 3 Kandidat Teratas</span>
+                        <a href="#" class="link-action" onclick="navigateTo('perangkingan'); return false;">Lihat Semua Peringkat &rarr;</a>
+                    </div>
+                    <div class="top3-grid mb-4" id="top3Grid">
+                        <!-- Diisi otomatis via JS -->
+                    </div>
+
+                    <!-- Split Layout: Grafik & Tabel Perangkingan -->
+                    <div class="dashboard-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-chart-bar text-primary"></i> Grafik Perbandingan Nilai Preferensi (V)</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="dashboardChartContainer" class="bar-chart-container"></div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-list-ol text-green"></i> Ringkasan Hasil Perangkingan</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Rank</th>
+                                                <th>Nama Vendor</th>
+                                                <th>Nilai (V)</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dashRankingBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Aktivitas Sistem -->
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h3><i class="fa-solid fa-clock-rotate-left text-primary"></i> Ringkasan Aktivitas Sistem</h3>
+                        </div>
+                        <div class="card-body">
+                            <ul class="activity-list" id="activityList"></ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= B. DATA VENDOR ================= -->
+                <section id="page-vendor" class="page-section">
+                    <div class="card">
+                        <div class="card-header flex-between">
+                            <div>
+                                <h3>Daftar Master Vendor (Alternatif)</h3>
+                                <p class="text-muted text-sm">Kelola profil vendor yang akan dievaluasi menggunakan metode TOPSIS.</p>
+                            </div>
+                            <button class="btn btn-primary" id="btnOpenModalVendor">
+                                <i class="fa-solid fa-plus"></i> Tambah Vendor
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="filter-bar">
+                                <div class="search-box">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="searchVendor" placeholder="Cari kode, nama vendor, alamat, atau email...">
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Kode</th>
+                                            <th>Nama Vendor</th>
+                                            <th>Alamat</th>
+                                            <th>Telepon</th>
+                                            <th>Email</th>
+                                            <th>Deskripsi</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="vendorTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= C. DATA KRITERIA ================= -->
+                <section id="page-kriteria" class="page-section">
+                    <div class="info-banner mb-4">
+                        <div>
+                            <div class="banner-metrics">
+                                <span class="metric-pill">Total Bobot Input: <strong id="totalBobotRaw">0</strong></span>
+                                <span class="metric-pill metric-pill-green">Bobot Ternormalisasi: <strong id="totalBobotNorm">100%</strong></span>
+                            </div>
+                            <p class="text-muted text-sm mt-2">Sistem otomatis menormalisasi bobot kriteria (w<sub>j</sub> = bobot<sub>j</sub> / &Sigma;bobot) agar total bobot = 1 (100%).</p>
+                        </div>
+                        <button class="btn btn-primary" id="btnOpenModalKriteria">
+                            <i class="fa-solid fa-plus"></i> Tambah Kriteria
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Daftar Kriteria Penilaian</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Kode</th>
+                                            <th>Nama Kriteria</th>
+                                            <th>Jenis Atribut</th>
+                                            <th>Bobot Input</th>
+                                            <th>Bobot Normalisasi (w<sub>j</sub>)</th>
+                                            <th>Persentase</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="kriteriaTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= D. PENILAIAN VENDOR ================= -->
+                <section id="page-penilaian" class="page-section">
+                    <div class="card">
+                        <div class="card-header flex-between">
+                            <div>
+                                <h3>Matriks Penilaian Vendor per Kriteria</h3>
+                                <p class="text-muted text-sm">Skala konsisten: <strong>1 = Sangat Buruk, 2 = Buruk, 3 = Cukup, 4 = Baik, 5 = Sangat Baik</strong>.</p>
+                            </div>
+                            <button class="btn btn-primary" id="btnSimpanPenilaian">
+                                <i class="fa-solid fa-floppy-disk"></i> Simpan Semua Penilaian
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="data-table" id="penilaianMatrixTable">
+                                    <thead id="penilaianThead"></thead>
+                                    <tbody id="penilaianTbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= E. PERHITUNGAN METODE TOPSIS ================= -->
+                <section id="page-perhitungan" class="page-section">
+                    <div class="formula-box mb-4">
+                        <h4><i class="fa-solid fa-square-root-variable"></i> Referensi Rumus Matematis TOPSIS</h4>
+                        <div class="formula-grid">
+                            <div><strong>1. Normalisasi:</strong> r<sub>ij</sub> = x<sub>ij</sub> / &radic;&Sigma;x<sub>ij</sub>&sup2;</div>
+                            <div><strong>2. Terbobot:</strong> y<sub>ij</sub> = w<sub>j</sub> &times; r<sub>ij</sub></div>
+                            <div><strong>3. Jarak Positif:</strong> D<sub>i</sub><sup>+</sup> = &radic;&Sigma;(y<sub>ij</sub> &minus; A<sub>j</sub><sup>+</sup>)&sup2;</div>
+                            <div><strong>4. Jarak Negatif:</strong> D<sub>i</sub><sup>&minus;</sup> = &radic;&Sigma;(y<sub>ij</sub> &minus; A<sub>j</sub><sup>&minus;</sup>)&sup2;</div>
+                            <div><strong>5. Preferensi:</strong> V<sub>i</sub> = D<sub>i</sub><sup>&minus;</sup> / (D<sub>i</sub><sup>+</sup> + D<sub>i</sub><sup>&minus;</sup>)</div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header"><h3>Tahap 1: Matriks Keputusan (X) & Pembagi (&radic;&Sigma;x<sub>ij</sub>&sup2;)</h3></div>
+                        <div class="card-body"><div class="table-responsive" id="step1Container"></div></div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header"><h3>Tahap 2: Matriks Normalisasi (R)</h3></div>
+                        <div class="card-body"><div class="table-responsive" id="step2Container"></div></div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header"><h3>Tahap 3: Matriks Normalisasi Terbobot (Y = w<sub>j</sub> &times; r<sub>ij</sub>)</h3></div>
+                        <div class="card-body"><div class="table-responsive" id="step3Container"></div></div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header"><h3>Tahap 4 & 5: Solusi Ideal Positif (A<sup>+</sup>) dan Solusi Ideal Negatif (A<sup>&minus;</sup>)</h3></div>
+                        <div class="card-body"><div class="table-responsive" id="step45Container"></div></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h3>Tahap 6, 7 & 8: Jarak Ideal (D<sup>+</sup>, D<sup>&minus;</sup>), Nilai Preferensi (V), & Peringkat</h3></div>
+                        <div class="card-body"><div class="table-responsive" id="step678Container"></div></div>
+                    </div>
+                </section>
+
+                <!-- ================= F. HASIL PERANGKINGAN ================= -->
+                <section id="page-perangkingan" class="page-section">
+                    <div class="report-header-actions mb-4">
+                        <div>
+                            <h2>Hasil Akhir Perangkingan Vendor</h2>
+                            <p class="text-muted">Urutan rekomendasi vendor terbaik berdasarkan nilai preferensi TOPSIS tertinggi.</p>
+                        </div>
+                        <div class="action-btns">
+                            <button class="btn btn-secondary" id="btnKeDetailPerhitungan">
+                                <i class="fa-solid fa-calculator"></i> Detail Perhitungan
+                            </button>
+                            <button class="btn btn-primary" onclick="cetakHalaman()">
+                                <i class="fa-solid fa-print"></i> Cetak Hasil TOPSIS
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="winner-banner mb-4" id="winnerBanner"></div>
+
+                    <div class="ranking-split-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Tabel Perangkingan Vendor</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Peringkat</th>
+                                                <th>Nama Vendor</th>
+                                                <th>Nilai Preferensi (V)</th>
+                                                <th>Status Rekomendasi</th>
+                                                <th>Keterangan Hasil</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="rankingFullBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Grafik Perbandingan Nilai Preferensi</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="rankingChartContainer" class="bar-chart-container"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= G. LAPORAN LENGKAP ================= -->
+                <section id="page-laporan" class="page-section">
+                    <div class="report-header-actions no-print mb-4">
+                        <div>
+                            <h2>Laporan Lengkap Pemilihan Vendor (TOPSIS)</h2>
+                            <p class="text-muted">Dokumen komprehensif seluruh data master, matriks perhitungan, dan hasil keputusan.</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="cetakHalaman()">
+                            <i class="fa-solid fa-print"></i> Cetak Laporan Lengkap
+                        </button>
+                    </div>
+
+                    <div class="print-only-header">
+                        <h1>LAPORAN HASIL PEMILIHAN VENDOR METODE TOPSIS</h1>
+                        <p>Sistem Pendukung Keputusan VendorTrack &bull; Tanggal Cetak: <span id="printDate"></span></p>
+                        <hr>
+                    </div>
+
+                    <div id="laporanFullContainer"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Tambah / Edit Vendor -->
+    <div class="modal-backdrop" id="modalVendor">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="modalVendorTitle">Tambah Vendor Baru</h3>
+                <button class="modal-close" id="btnCloseModalVendor">&times;</button>
+            </div>
+            <form id="formVendor">
+                <div class="modal-body">
+                    <input type="hidden" id="vendorEditId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="vendorKode">Kode Vendor *</label>
+                            <input type="text" id="vendorKode" required placeholder="Contoh: V-01">
+                        </div>
+                        <div class="form-group">
+                            <label for="vendorTelepon">Nomor Telepon *</label>
+                            <input type="text" id="vendorTelepon" required placeholder="Contoh: 021-5551234">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="vendorNama">Nama Vendor *</label>
+                        <input type="text" id="vendorNama" required placeholder="Contoh: PT Nusantara Teknologi">
+                    </div>
+                    <div class="form-group">
+                        <label for="vendorEmail">Email *</label>
+                        <input type="email" id="vendorEmail" required placeholder="Contoh: sales@nusantaratech.co.id">
+                    </div>
+                    <div class="form-group">
+                        <label for="vendorAlamat">Alamat Lengkap *</label>
+                        <input type="text" id="vendorAlamat" required placeholder="Contoh: Jl. Sudirman No. 45, Jakarta">
+                    </div>
+                    <div class="form-group">
+                        <label for="vendorDeskripsi">Deskripsi Vendor *</label>
+                        <textarea id="vendorDeskripsi" rows="2" required placeholder="Bidang usaha atau spesialisasi vendor..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btnCancelModalVendor">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Vendor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tambah / Edit Kriteria -->
+    <div class="modal-backdrop" id="modalKriteria">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="modalKriteriaTitle">Tambah Kriteria Penilaian</h3>
+                <button class="modal-close" id="btnCloseModalKriteria">&times;</button>
+            </div>
+            <form id="formKriteria">
+                <div class="modal-body">
+                    <input type="hidden" id="kriteriaEditId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="kriteriaKode">Kode Kriteria *</label>
+                            <input type="text" id="kriteriaKode" required placeholder="Contoh: C1">
+                        </div>
+                        <div class="form-group">
+                            <label for="kriteriaJenis">Jenis Kriteria *</label>
+                            <select id="kriteriaJenis" required>
+                                <option value="Benefit">Benefit (Semakin besar semakin baik)</option>
+                                <option value="Cost">Cost (Semakin kecil semakin baik)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="kriteriaNama">Nama Kriteria *</label>
+                        <input type="text" id="kriteriaNama" required placeholder="Contoh: Harga Penawaran">
+                    </div>
+                    <div class="form-group">
+                        <label for="kriteriaBobot">Bobot Kriteria (Angka / Persen) *</label>
+                        <input type="number" id="kriteriaBobot" step="0.01" min="0.01" required placeholder="Contoh: 25 atau 0.25">
+                        <small class="text-muted">Bobot akan otomatis dinormalisasi agar total seluruh kriteria = 1 (100%).</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btnCancelModalKriteria">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Kriteria</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
